@@ -43,6 +43,7 @@ The README is written for non-developers, and the code comments are written in p
 
 ## Spending by Category Rules
 
+- Spending by Category must include only expense transactions for the selected month, exclude income, calculate accurate totals, and highlight the category with the highest spending.
 - Allowed categories are Food, Transport,
   Bills, Shopping and Other.
 - Only expenses count towards spending totals.

@@ -34,15 +34,18 @@ const categoryFilter = document.getElementById("filter-category");
 const totalIncome = document.getElementById("total-income");
 const totalExpenses = document.getElementById("total-expenses");
 const totalBalance = document.getElementById("total-balance");
+const savingsRate = document.getElementById("savings-rate");
 
 const breakdownList = document.getElementById("breakdown-list");
 const breakdownEmpty = document.getElementById("breakdown-empty");
 const categoryChart = document.getElementById("category-chart");
 const categoryChartTotal = document.getElementById("category-chart-total");
+const cashflowChart = document.getElementById("cashflow-chart");
 
 const transactionList = document.getElementById("transaction-list");
 const transactionsEmpty = document.getElementById("transactions-empty");
 const transactionCount = document.getElementById("transaction-count");
+const navTransactionCount = document.getElementById("nav-transaction-count");
 
 const budgetLabel = document.getElementById("budget-label");
 const budgetInput = document.getElementById("budget-input");
@@ -183,6 +186,125 @@ function renderSummary(visible) {
   totalExpenses.textContent = formatMoney(totals.expenses);
   totalBalance.textContent = formatMoney(totals.balance);
   totalBalance.classList.toggle("is-negative", totals.balance < 0);
+  savingsRate.textContent = totals.income > 0
+    ? Math.round((totals.balance / totals.income) * 100) + "%"
+    : "—";
+}
+
+function renderCashFlow() {
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const today = new Date();
+  const monthlyTotals = [];
+
+  for (let offset = 5; offset >= 0; offset -= 1) {
+    const monthDate = new Date(today.getFullYear(), today.getMonth() - offset, 1);
+    const month = Finance.toDateString(monthDate).slice(0, 7);
+    const totals = Finance.calculateTotals(
+      Finance.filterTransactions(state.transactions, { month: month })
+    );
+    monthlyTotals.push({
+      month: month,
+      label: monthDate.toLocaleDateString(LOCALE, { month: "short" }),
+      income: totals.income,
+      expenses: totals.expenses
+    });
+  }
+
+  while (cashflowChart.firstChild) {
+    cashflowChart.removeChild(cashflowChart.firstChild);
+  }
+
+  const chartTop = 22;
+  const chartBottom = 202;
+  const chartLeft = 54;
+  const chartRight = 622;
+  const maxAmount = Math.max.apply(null, monthlyTotals.map(function (item) {
+    return Math.max(item.income, item.expenses);
+  })) || 1;
+  const points = monthlyTotals.map(function (item, index) {
+    const x = chartLeft + (chartRight - chartLeft) * index / (monthlyTotals.length - 1);
+    return {
+      x: x,
+      incomeY: chartBottom - (item.income / maxAmount) * (chartBottom - chartTop),
+      expenseY: chartBottom - (item.expenses / maxAmount) * (chartBottom - chartTop)
+    };
+  });
+
+  function addSvgElement(name, attributes) {
+    const element = document.createElementNS(svgNamespace, name);
+    Object.keys(attributes).forEach(function (key) {
+      element.setAttribute(key, attributes[key]);
+    });
+    cashflowChart.appendChild(element);
+    return element;
+  }
+
+  const defs = document.createElementNS(svgNamespace, "defs");
+  const gradient = document.createElementNS(svgNamespace, "linearGradient");
+  gradient.setAttribute("id", "cashflow-income-area");
+  gradient.setAttribute("x1", "0");
+  gradient.setAttribute("y1", "0");
+  gradient.setAttribute("x2", "0");
+  gradient.setAttribute("y2", "1");
+  [
+    { offset: "0%", color: "#08d6a0", opacity: "0.24" },
+    { offset: "100%", color: "#08d6a0", opacity: "0" }
+  ].forEach(function (stopData) {
+    const stop = document.createElementNS(svgNamespace, "stop");
+    stop.setAttribute("offset", stopData.offset);
+    stop.setAttribute("stop-color", stopData.color);
+    stop.setAttribute("stop-opacity", stopData.opacity);
+    gradient.appendChild(stop);
+  });
+  defs.appendChild(gradient);
+  cashflowChart.appendChild(defs);
+
+  [0, 1, 2, 3, 4].forEach(function (index) {
+    const y = chartTop + (chartBottom - chartTop) * index / 4;
+    addSvgElement("line", {
+      x1: chartLeft,
+      y1: y,
+      x2: chartRight,
+      y2: y,
+      class: "chart-gridline"
+    });
+  });
+
+  const incomePath = points.map(function (point, index) {
+    return (index === 0 ? "M " : "L ") + point.x + " " + point.incomeY;
+  }).join(" ");
+  const incomeArea = incomePath + " L " + chartRight + " " + chartBottom +
+    " L " + chartLeft + " " + chartBottom + " Z";
+  addSvgElement("path", { d: incomeArea, class: "chart-income-area" });
+  addSvgElement("path", { d: incomePath, class: "chart-income-line" });
+  addSvgElement("path", {
+    d: points.map(function (point, index) {
+      return (index === 0 ? "M " : "L ") + point.x + " " + point.expenseY;
+    }).join(" "),
+    class: "chart-expense-line"
+  });
+
+  points.forEach(function (point, index) {
+    addSvgElement("circle", {
+      cx: point.x,
+      cy: point.incomeY,
+      r: index === points.length - 1 ? 4 : 3,
+      class: "chart-income-point"
+    });
+    addSvgElement("circle", {
+      cx: point.x,
+      cy: point.expenseY,
+      r: 2.5,
+      class: "chart-expense-point"
+    });
+    const monthLabel = addSvgElement("text", {
+      x: point.x,
+      y: 235,
+      "text-anchor": "middle",
+      class: "chart-month-label"
+    });
+    monthLabel.textContent = monthlyTotals[index].label;
+  });
 }
 
 /** The month the budget applies to: the chosen month, or this month for "All time". */
@@ -294,8 +416,9 @@ function renderTransactions(visible) {
   transactionsEmpty.hidden = visible.length > 0;
   transactionCount.textContent =
     visible.length + (visible.length === 1 ? " transaction" : " transactions");
+  navTransactionCount.textContent = visible.length > 99 ? "99+" : String(visible.length);
 
-  visible.forEach(function (t, index) {
+  visible.forEach(function (t) {
     const row = document.createElement("li");
     row.className = "transaction-row";
 
@@ -322,7 +445,7 @@ function renderTransactions(visible) {
     deleteButton.className = "button-delete";
     deleteButton.textContent = "Delete";
     deleteButton.setAttribute("aria-label", "Delete " + t.description);
-    deleteButton.dataset.index = String(index);
+    deleteButton.dataset.transactionId = t.id;
 
     row.appendChild(main);
     row.appendChild(amount);
@@ -335,6 +458,7 @@ function render() {
   renderFilters();
   const visible = Finance.filterTransactions(state.transactions, state.filters);
   renderSummary(visible);
+  renderCashFlow();
   renderBudget();
   renderBreakdown(visible);
   renderTransactions(visible);
@@ -411,9 +535,10 @@ transactionList.addEventListener("click", function (event) {
   const button = event.target.closest(".button-delete");
   if (!button) return;
 
-  // "index" is the position of the row that was clicked.
-  const index = Number(button.dataset.index);
-  state.transactions.splice(index, 1);
+  state.transactions = Finance.removeTransactionById(
+    state.transactions,
+    button.dataset.transactionId
+  );
 
   saveTransactions();
   render();

@@ -205,6 +205,13 @@
       });
   }
 
+  /** Returns a new transaction list without the transaction matching the id. */
+  function removeTransactionById(transactions, id) {
+    return transactions.filter(function (transaction) {
+      return transaction.id !== id;
+    });
+  }
+
   /**
    * Creates example transactions dated relative to "today",
    * so the app always looks fresh the first time it opens.
@@ -257,6 +264,7 @@
     calculateTotals: calculateTotals,
     getBudgetStatus: getBudgetStatus,
     getCategoryBreakdown: getCategoryBreakdown,
+    removeTransactionById: removeTransactionById,
     buildSampleTransactions: buildSampleTransactions
   };
 });
