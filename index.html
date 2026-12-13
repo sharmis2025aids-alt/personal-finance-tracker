@@ -3,22 +3,39 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Personal finance tracker</title>
+  <meta name="theme-color" content="#f4f7fb">
+  <title>Personal Finance Tracker</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <div class="app">
 
     <header class="app-header">
-      <h1>Personal finance tracker</h1>
-      <p class="tagline">Record what comes in and what goes out. Your data stays in this browser.</p>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 17.5 9 12l3.5 3.5L20 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M15.5 7H20v4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="header-copy">
+        <p class="eyebrow">YOUR MONEY, IN FOCUS</p>
+        <h1>Personal Finance Tracker</h1>
+        <p class="tagline">A clearer view of your money, all in one place.</p>
+      </div>
+      <p class="privacy-note"><span class="privacy-dot"></span> Private and saved on this device</p>
     </header>
 
     <main class="layout">
 
       <!-- LEFT: form for adding a transaction -->
       <section class="panel add-panel" aria-labelledby="add-heading">
-        <h2 id="add-heading">Add a transaction</h2>
+      <div class="section-heading">
+        <span class="section-icon" aria-hidden="true">＋</span>
+        <div>
+          <p class="eyebrow">KEEP IT UP TO DATE</p>
+          <h2 id="add-heading">Add a transaction</h2>
+        </div>
+      </div>
 
         <form id="transaction-form" novalidate>
           <div class="field" role="radiogroup" aria-labelledby="type-label">
@@ -80,23 +97,36 @@
           </div>
 
           <div class="balance-block">
-            <p class="balance-label">Balance</p>
+            <p class="balance-label">TOTAL BALANCE</p>
             <p id="total-balance" class="balance-value">&#8377;0.00</p>
+            <p class="balance-caption">Your income minus your expenses</p>
           </div>
 
           <dl class="flow">
-            <div class="flow-item">
+            <div class="flow-item income-card">
+              <span class="flow-icon" aria-hidden="true">↗</span>
+              <div>
               <dt>Income</dt>
               <dd id="total-income" class="income">&#8377;0.00</dd>
+              </div>
             </div>
-            <div class="flow-item">
+            <div class="flow-item expense-card">
+              <span class="flow-icon" aria-hidden="true">↘</span>
+              <div>
               <dt>Expenses</dt>
               <dd id="total-expenses" class="expense">&#8377;0.00</dd>
+              </div>
             </div>
           </dl>
 
           <div class="budget-block">
-            <label for="budget-input" id="budget-label">Monthly budget (&#8377;)</label>
+            <div class="budget-heading">
+              <div>
+                <p class="eyebrow">SPENDING PLAN</p>
+                <label for="budget-input" id="budget-label">Monthly budget (&#8377;)</label>
+              </div>
+              <span class="budget-icon" aria-hidden="true">◎</span>
+            </div>
             <div class="budget-row">
               <input id="budget-input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Set a budget">
               <button type="button" id="budget-save" class="button-primary">Save</button>
@@ -106,15 +136,32 @@
           </div>
         </section>
 
-        <section class="panel" aria-labelledby="breakdown-heading">
-          <h2 id="breakdown-heading">Where the money went</h2>
-          <ul id="breakdown-list" class="breakdown"></ul>
+        <section class="panel breakdown-panel" aria-labelledby="breakdown-heading">
+          <div class="panel-top">
+            <div>
+              <p class="eyebrow">YOUR SPENDING</p>
+              <h2 id="breakdown-heading">Where your money goes</h2>
+            </div>
+            <span class="chart-period">By category</span>
+          </div>
+          <div class="breakdown-layout">
+            <div id="category-chart" class="donut-chart" role="img" aria-label="Expense breakdown by category">
+              <div class="donut-center">
+                <span class="donut-caption">TOTAL SPENT</span>
+                <strong id="category-chart-total">&#8377;0.00</strong>
+              </div>
+            </div>
+            <ul id="breakdown-list" class="breakdown"></ul>
+          </div>
           <p id="breakdown-empty" class="empty" hidden>No expenses to show for this selection.</p>
         </section>
 
         <section class="panel" aria-labelledby="transactions-heading">
-          <div class="panel-top">
-            <h2 id="transactions-heading">Transactions</h2>
+          <div class="panel-top transaction-heading">
+            <div>
+              <p class="eyebrow">ACTIVITY</p>
+              <h2 id="transactions-heading">Recent transactions</h2>
+            </div>
             <p id="transaction-count" class="muted"></p>
           </div>
           <ul id="transaction-list" class="transactions"></ul>

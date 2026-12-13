@@ -37,6 +37,8 @@ const totalBalance = document.getElementById("total-balance");
 
 const breakdownList = document.getElementById("breakdown-list");
 const breakdownEmpty = document.getElementById("breakdown-empty");
+const categoryChart = document.getElementById("category-chart");
+const categoryChartTotal = document.getElementById("category-chart-total");
 
 const transactionList = document.getElementById("transaction-list");
 const transactionsEmpty = document.getElementById("transactions-empty");
@@ -223,16 +225,36 @@ function renderBreakdown(visible) {
   const breakdown = Finance.getCategoryBreakdown(visible);
   breakdownList.innerHTML = "";
   breakdownEmpty.hidden = breakdown.length > 0;
+  const totalSpent = breakdown.reduce(function (total, item) {
+    return total + item.total;
+  }, 0);
+  const chartColors = ["#4f46e5", "#0ea5a4", "#f59e0b", "#ec4899", "#8b5cf6", "#2563eb", "#14b8a6", "#f97316", "#64748b"];
   const highestTotal = breakdown.length
-  ? Math.max(...breakdown.map(item => item.total))
-  : 0;
+    ? Math.max(...breakdown.map(function (item) { return item.total; }))
+    : 0;
+  let chartPosition = 0;
+  const chartSegments = breakdown.map(function (item, index) {
+    const segmentStart = chartPosition;
+    chartPosition += totalSpent ? (item.total / totalSpent) * 100 : 0;
+    return chartColors[index % chartColors.length] + " " + segmentStart + "% " + chartPosition + "%";
+  });
+  categoryChart.style.background = chartSegments.length
+    ? "conic-gradient(" + chartSegments.join(", ") + ")"
+    : "conic-gradient(#e9edf5 0% 100%)";
+  categoryChartTotal.textContent = formatMoney(totalSpent);
+  categoryChart.setAttribute(
+    "aria-label",
+    breakdown.length
+      ? "Expense breakdown by category. Total spent: " + formatMoney(totalSpent) + "."
+      : "No expenses in this selection."
+  );
 
-  breakdown.forEach(function (item) {
+  breakdown.forEach(function (item, index) {
     const row = document.createElement("li");
     row.className = "breakdown-row";
     if (item.total === highestTotal) {
-  row.classList.add("breakdown-row--highest");
-}
+      row.classList.add("breakdown-row--highest");
+    }
 
     const label = document.createElement("div");
     label.className = "breakdown-label";
@@ -240,11 +262,11 @@ function renderBreakdown(visible) {
     const name = document.createElement("span");
     name.textContent = item.category;
     if (item.total === highestTotal) {
-  const badge = document.createElement("span");
-  badge.className = "highest-badge";
-  badge.textContent = "🏆 Highest spending";
-  name.appendChild(badge);
-}
+      const badge = document.createElement("span");
+      badge.className = "highest-badge";
+      badge.textContent = "Highest";
+      name.appendChild(badge);
+    }
 
     const amount = document.createElement("span");
     amount.className = "breakdown-amount";
@@ -257,6 +279,7 @@ function renderBreakdown(visible) {
     track.className = "bar-track";
     const fill = document.createElement("div");
     fill.className = "bar-fill";
+    fill.style.setProperty("--bar-color", chartColors[index % chartColors.length]);
     fill.style.width = item.percent + "%";
     track.appendChild(fill);
 
