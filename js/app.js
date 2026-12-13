@@ -223,16 +223,28 @@ function renderBreakdown(visible) {
   const breakdown = Finance.getCategoryBreakdown(visible);
   breakdownList.innerHTML = "";
   breakdownEmpty.hidden = breakdown.length > 0;
+  const highestTotal = breakdown.length
+  ? Math.max(...breakdown.map(item => item.total))
+  : 0;
 
   breakdown.forEach(function (item) {
     const row = document.createElement("li");
     row.className = "breakdown-row";
+    if (item.total === highestTotal) {
+  row.classList.add("breakdown-row--highest");
+}
 
     const label = document.createElement("div");
     label.className = "breakdown-label";
 
     const name = document.createElement("span");
     name.textContent = item.category;
+    if (item.total === highestTotal) {
+  const badge = document.createElement("span");
+  badge.className = "highest-badge";
+  badge.textContent = "🏆 Highest spending";
+  name.appendChild(badge);
+}
 
     const amount = document.createElement("span");
     amount.className = "breakdown-amount";

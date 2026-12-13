@@ -40,3 +40,12 @@ Data conventions:
 ## Audience
 
 The README is written for non-developers, and the code comments are written in plain beginner-friendly language. Keep that style.
+
+## Spending by Category Rules
+
+- Allowed categories are Food, Transport,
+  Bills, Shopping and Other.
+- Only expenses count towards spending totals.
+- Monthly totals must update after adding
+  or deleting transactions.
+- The highest-spending category must be highlighted.
